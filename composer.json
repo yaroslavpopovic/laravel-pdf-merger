@@ -1,6 +1,6 @@
 {
-    "name": "softplaceweb/laravel-10-pdf-merger",
-    "description": "Laravel Pdf Merger",
+    "name": "yaroslavpopovic/laravel-pdf-merger",
+    "description": "Laravel PDF Merger based on TCPDF — fork of softplaceweb/laravel-10-pdf-merger with Laravel 11/12/13 support.",
     "minimum-stability": "stable",
     "license": "MIT",
     "keywords": [
@@ -11,16 +11,21 @@
     ],
     "authors": [
         {
-            "name": "Softplaceweb"
+            "name": "Yaroslav Popovic"
+        },
+        {
+            "name": "Softplaceweb",
+            "homepage": "https://github.com/SoftPlaceWeb/laravel-10-pdf-merger",
+            "role": "Original author"
         }
     ],
     "require": {
-        "php": ">=8.2",
-        "illuminate/support": "^9.0|^10.0|^11.0|^12.0",
+        "php": "^8.2",
+        "illuminate/support": "^11.0|^12.0|^13.0",
         "tecnickcom/tcpdf": "^6.4.4",
         "setasign/fpdi": "^2.3.6",
-        "symfony/filesystem": "^7.2",
-        "symfony/process": "^7.2"
+        "symfony/filesystem": "^7.2|^8.0",
+        "symfony/process": "^7.2|^8.0"
     },
     "autoload": {
         "psr-4": {
@@ -43,7 +48,7 @@
         }
     },
     "require-dev": {
-        "phpunit/phpunit": "^11.5.8",
-        "orchestra/testbench": "^9.10.0"
+        "phpunit/phpunit": "^11.5.8|^12.0",
+        "orchestra/testbench": "^9.10.0|^10.0|^11.0"
     }
 }

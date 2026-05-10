@@ -1,23 +1,24 @@
 # Laravel PDF Merger based TCPDF
-[![Latest Stable Version](https://poser.pugx.org/softplaceweb/laravel-10-pdf-merger/v/stable)](https://packagist.org/packages/softplaceweb/laravel-10-pdf-merger) [![Total Downloads](https://poser.pugx.org/softplaceweb/laravel-10-pdf-merger/downloads)](https://packagist.org/packages/softplaceweb/laravel-10-pdf-merger) [![Latest Unstable Version](https://poser.pugx.org/softplaceweb/laravel-10-pdf-merger/v/unstable)](https://packagist.org/packages/softplaceweb/laravel-10-pdf-merger) [![License](https://poser.pugx.org/softplaceweb/laravel-10-pdf-merger/license)](https://packagist.org/packages/softplaceweb/laravel-10-pdf-merger)
+[![Latest Stable Version](https://poser.pugx.org/yaroslavpopovic/laravel-pdf-merger/v/stable)](https://packagist.org/packages/yaroslavpopovic/laravel-pdf-merger) [![Total Downloads](https://poser.pugx.org/yaroslavpopovic/laravel-pdf-merger/downloads)](https://packagist.org/packages/yaroslavpopovic/laravel-pdf-merger) [![License](https://poser.pugx.org/yaroslavpopovic/laravel-pdf-merger/license)](https://packagist.org/packages/yaroslavpopovic/laravel-pdf-merger)
+
+> Fork of [`softplaceweb/laravel-10-pdf-merger`](https://github.com/SoftPlaceWeb/laravel-10-pdf-merger) with support for Laravel 11, 12 and 13.
 
 A simple [Laravel](http://www.laravel.com) service provider with some basic configuration for including the [TCPDF library](http://www.tcpdf.org/) to allow you to merge PDF's in your Laravel application.
 
-Compatibility from 1.3 to 1.7 versions, if attempt to merge version greater than 1.4 it convert through Ghosthscript.
+Compatibility from 1.3 to 1.7 versions, if attempt to merge version greater than 1.4 it convert through Ghostscript.
 
-The final result is a merged pdf file v 1.7  
+The final result is a merged pdf file v 1.7
 
 ## Requirements
 
-- PHP 8.0+
-- Ghostscript (gs command on Linux)
+- PHP 8.2+
+- Laravel 11, 12 or 13
+- Ghostscript (`gs` command on Linux)
 
 ## Installation
 
-The Laravel PDF Merger service provider can be installed via [composer](http://getcomposer.org) by requiring the `softplaceweb/laravel-10-pdf-merger` package in your project's `composer.json`.
-
 ```
-composer require softplaceweb/laravel-10-pdf-merger
+composer require yaroslavpopovic/laravel-pdf-merger
 ```
 
 for lumen, you should add the following lines:
