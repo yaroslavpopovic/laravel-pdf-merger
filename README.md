@@ -1,13 +1,13 @@
-# Laravel PDF Merger based TCPDF
+# Laravel PDF Merger based on FPDI
 [![Latest Stable Version](https://poser.pugx.org/yaroslavpopovic/laravel-pdf-merger/v/stable)](https://packagist.org/packages/yaroslavpopovic/laravel-pdf-merger) [![Total Downloads](https://poser.pugx.org/yaroslavpopovic/laravel-pdf-merger/downloads)](https://packagist.org/packages/yaroslavpopovic/laravel-pdf-merger) [![License](https://poser.pugx.org/yaroslavpopovic/laravel-pdf-merger/license)](https://packagist.org/packages/yaroslavpopovic/laravel-pdf-merger)
 
 > Fork of [`softplaceweb/laravel-10-pdf-merger`](https://github.com/SoftPlaceWeb/laravel-10-pdf-merger) with support for Laravel 11, 12 and 13.
 
-A simple [Laravel](http://www.laravel.com) service provider with some basic configuration for including the [TCPDF library](http://www.tcpdf.org/) to allow you to merge PDF's in your Laravel application.
+A simple [Laravel](http://www.laravel.com) service provider that merges PDF's in your Laravel application with [FPDI](https://www.setasign.com/products/fpdi/about/) on [FPDF](http://www.fpdf.org/).
 
-Compatibility from 1.3 to 1.7 versions, if attempt to merge version greater than 1.4 it convert through Ghostscript.
+Compatibility from 1.3 to 1.7 versions: a PDF above 1.4 is converted to 1.4 through Ghostscript before merging, **overwriting the file you pass**, because the free FPDI parser does not read compressed cross-reference streams. Pass a copy if you need to keep the original.
 
-The final result is a merged pdf file v 1.7
+The merged PDF has the highest version among the merged files (1.4 at most after the conversion).
 
 ## Requirements
 
@@ -19,13 +19,6 @@ The final result is a merged pdf file v 1.7
 
 ```
 composer require yaroslavpopovic/laravel-pdf-merger
-```
-
-for lumen, you should add the following lines:
-
-```php
-$app->register(Softplaceweb\PdfMerger\PdfMergerServiceProvider::class);
-class_alias(Softplaceweb\PdfMerger\Facades\TCPDF::class, 'PDF');
 ```
 
 That's it! You're good to go.
@@ -40,6 +33,8 @@ PdfMerger::addPDF('path/to/pdf1.pdf', 1)
 ->merge()
 ->save('new_file_name.pdf', 'browser');
 ```
+
+Pages are a list like `'1,3,6, 12-16'`, or `'all'`. `save()` writes to a file (`'file'`, the default), returns the PDF (`'string'`), forces a download (`'download'`) or sends it inline to the browser (any other mode).
 
 or sending pdf's as array ...
 
@@ -59,25 +54,35 @@ PdfMerger::addPDF([
 ->save('new_file_name.pdf', 'browser');
 ```
 
-You can extend functionality for this class and for a list of all available function take a look at the [TCPDF Documentation](https://tcpdf.org/docs/srcdoc/TCPDF/)
+Metadata go in `merge()` or `duplexMerge()`: only `title`, `author`, `subject`, `keywords` and `creator` are written, any other key is ignored.
 
-## Configuration
+```php
+PdfMerger::init()->addPDF('a.pdf')->merge(meta: ['title' => 'Invoice', 'author' => 'ACME'])->save('invoice.pdf');
+```
 
-Laravel Pdf Merger comes with some basic configuration.
-If you want to override the defaults, you can publish the config, like so:
+## Ghostscript
 
-    php artisan vendor:publish --provider="Softplaceweb\PdfMerger\PdfMergerServiceProvider"
+The conversion runs `gs` with the arguments in an array, never through a shell, and always with `-dSAFER`. `PdfMerger::setGhostscript()` changes the command: it is split on spaces (no quotes), `%s` is the PDF version, and the output and input files are appended.
 
-Now access `config/pdf-merger.php` to customize.
+## Upgrading from 2.0
 
- * use_original_header is to used the original `Header()` from TCPDF.
-    * Please note that `PdfMerger::setHeaderCallback(function($pdf){})` overrides this settings.
- * use_original_footer is to used the original `Footer()` from TCPDF.
-    * Please note that `PdfMerger::setFooterCallback(function($pdf){})` overrides this settings.
+3.0 no longer depends on TCPDF, which Composer blocks for security advisories (among them an SSRF fixed only in TCPDF 7). The merge API is unchanged. What is gone:
+
+ * `config/pdf-merger.php` and the `tcpdf.*` keys: a published copy is ignored.
+ * The `TCPDF`, `TCPDFHelper` and `FpdiTCPDFHelper` classes, header and footer callbacks, `TCPDF::changeFormat()`.
+ * `$meta` keys other than the five above: they used to call any `set*` method of TCPDF.
+ * Pages are validated: `'1-'`, `'a'` or a page that is not in the file throw a `RuntimeException`.
+
+## Testing
+
+```
+docker compose run --rm php composer install
+docker compose run --rm php composer lint
+docker compose run --rm php composer test-coverage
+```
 
 ## Credits
 
  * [oriceon/laravel-pdf-merger](https://github.com/oriceon/laravel-pdf-merger)
  * [DALTCORE/lara-pdf-merger](https://github.com/DALTCORE/lara-pdf-merger)
- * [elibyy/tcpdf-laravel](https://github.com/elibyy/tcpdf-laravel)
  * [anton-am/pdf-version-converter](https://github.com/Anton-Am/pdf-version-converter)

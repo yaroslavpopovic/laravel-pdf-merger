@@ -1,64 +1,32 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Softplaceweb\PdfMerger\Guesser;
 
-use \RuntimeException;
+use RuntimeException;
 
 /**
+ * Legge i primi 1024 byte del PDF e ne cerca la versione nell'intestazione %PDF-x.y.
+ *
  * This file is part of the PDF Version Converter.
  * (c) Thiago Rodrigues <xthiago@gmail.com>
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
- * Guesser that reads the first 1024 bytes of given PDF file and try find the version with regular expression (regex).
  *
  * @author Thiago Rodrigues <xthiago@gmail.com>
  */
-class RegexGuesser implements GuesserInterface
+final class RegexGuesser implements GuesserInterface
 {
-    /**
-     * @param string $file
-     * @return int|string|null
-     */
-    public function guess($file)
+    public function guess(string $file): string
     {
-        $version = $this->guessVersion($file);
+        $head = is_file($file) ? file_get_contents($file, length: 1024) : false;
 
-        if ($version === null) {
-            throw new RuntimeException("Can't guess version. The file '{$file}' is a PDF file?");
+        if ($head === false || preg_match('/%PDF-(\d\.\d)/', $head, $match) !== 1)
+        {
+            throw new RuntimeException(sprintf("Can't guess version. The file '%s' is a PDF file?", $file));
         }
 
-        return $version;
-    }
-
-    /**
-     * This implementation is not the best, but doesn't require external modules or libs. For now, works fine for me.
-     * Inspired by Sameer Borate's snippet http://www.codediesel.com/php/read-the-version-of-a-pdf-in-php/
-     *
-     * @param string $filename
-     * @return string|null|int
-     */
-    protected function guessVersion(string $filename)
-    {
-        $fp = @fopen($filename, 'rb');
-
-        if (!$fp) {
-            return 0;
-        }
-
-        // Reset file pointer to the start
-        fseek($fp, 0);
-
-        // Read 1024 bytes from the start of the PDF
-        if ($file = fread($fp, 1024)) {
-            preg_match('/%PDF-(\d\.\d)/', $file, $match);
-
-            if (isset($match[1])) {
-                return $match[1];
-            }
-        }
-
-        fclose($fp);
-
-        return null;
+        return $match[1];
     }
 }

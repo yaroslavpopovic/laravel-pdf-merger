@@ -1,0 +1,4 @@
+# Read by Larastan, which boots a Testbench application:
+# the root package is not in the discovered manifest, so its provider is named here.
+providers:
+  - Softplaceweb\PdfMerger\PdfMergerServiceProvider

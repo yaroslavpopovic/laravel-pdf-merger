@@ -1,25 +1,49 @@
 <?php
+
+declare(strict_types=1);
+
 namespace Softplaceweb\PdfMerger\Tests;
 
+use Orchestra\Testbench\TestCase as Orchestra;
+use Override;
 use Softplaceweb\PdfMerger\PdfMergerServiceProvider;
+use Symfony\Component\Filesystem\Filesystem;
 
-class TestCase extends \Orchestra\Testbench\TestCase
+abstract class TestCase extends Orchestra
 {
-    public function setUp(): void
+    /**
+     * La cartella del test, con le copie dei PDF di prova: la conversione sovrascrive i file.
+     */
+    private string $dir;
+
+    #[Override]
+    protected function setUp(): void
     {
         parent::setUp();
-        // additional setup
+
+        $this->dir = sys_get_temp_dir().'/pdf-merger-'.bin2hex(random_bytes(8));
+        (new Filesystem)->mirror(__DIR__.'/test_files', $this->dir);
     }
 
-    protected function getPackageProviders($app)
+    #[Override]
+    protected function tearDown(): void
     {
-        return [
-            PdfMergerServiceProvider::class,
-        ];
+        (new Filesystem)->remove($this->dir);
+
+        parent::tearDown();
     }
 
-    protected function getEnvironmentSetUp($app)
+    final public function dir(): string
     {
-        // perform environment setup
+        return $this->dir;
+    }
+
+    /**
+     * @return list<class-string>
+     */
+    #[Override]
+    protected function getPackageProviders($app): array
+    {
+        return [PdfMergerServiceProvider::class];
     }
 }

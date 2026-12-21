@@ -1,3 +1,9 @@
-vendor
+/vendor
 composer.lock
-.idea
+/build
+.phpunit.cache
+phpunit.xml
+phpstan.neon
+/.idea
+/.vscode
+/.claude

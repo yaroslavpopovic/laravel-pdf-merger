@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the PDF Version Converter.
  *
@@ -8,7 +10,10 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+
 namespace Softplaceweb\PdfMerger\Converter;
+
+use RuntimeException;
 
 /**
  * Classes that implements this interface can convert the PDF version of given file.
@@ -19,10 +24,11 @@ interface ConverterInterface
 {
     /**
      * Change PDF version of given $file to $newVersion.
-     * @param string $file absolute path.
-     * @param string $newVersion version (1.4, 1.5, 1.6, etc).
-     * @throws \RuntimeException if something goes wrong.
-     * @return void
+     *
+     * @param  string  $file  absolute path
+     * @param  string  $newVersion  version (1.4, 1.5, 1.6, etc)
+     *
+     * @throws RuntimeException if something goes wrong
      */
-    public function convert($file, $newVersion);
+    public function convert(string $file, string $newVersion): void;
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the PDF Version Converter.
  *
@@ -11,70 +13,44 @@
 
 namespace Softplaceweb\PdfMerger\Converter;
 
+use RuntimeException;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
- * Converter that uses ghostscript to change PDF version.
+ * Converte la versione di un PDF con Ghostscript, sovrascrivendo il file. Il file intermedio nasce con
+ * tempnam (nome casuale, permessi 0600) e si cancella sempre, anche se la conversione fallisce.
  *
  * @author Thiago Rodrigues <xthiago@gmail.com>
  */
-class GhostscriptConverter implements ConverterInterface
+final readonly class GhostscriptConverter implements ConverterInterface
 {
-    /**
-     * @var Filesystem
-     */
-    protected $fs;
+    private string $tmp;
 
-    /**
-     * @var GhostscriptConverterCommand
-     */
-    protected $command;
-
-    /**
-     * Directory where temporary files are stored.
-     *
-     * @var string
-     */
-    protected $tmp;
-
-    /**
-     * @param GhostscriptConverterCommand $command
-     * @param Filesystem $fs
-     * @param null|string $tmp
-     */
-    public function __construct(GhostscriptConverterCommand $command, Filesystem $fs, $tmp = null)
-    {
-        $this->command = $command;
-        $this->fs = $fs;
-        $this->tmp = $tmp ?: sys_get_temp_dir();
+    public function __construct(
+        private GhostscriptConverterCommand $command,
+        private Filesystem $fs = new Filesystem,
+        ?string $tmp = null,
+    ) {
+        $this->tmp = $tmp ?? sys_get_temp_dir();
     }
 
-    /**
-     * Generates a unique absolute path for tmp file.
-     *
-     * @return string absolute path
-     */
-    protected function generateAbsolutePathOfTmpFile(): string
+    public function convert(string $file, string $newVersion): void
     {
-        return $this->tmp . '/' . uniqid('pdf_version_changer_', false) . '.pdf';
-    }
+        $tmpFile = $this->fs->tempnam($this->tmp, 'pdf_version_changer_', '.pdf');
 
-    /**
-     * {@inheritdoc }
-     */
-    public function convert($file, $newVersion, $removeTemp = false): void
-    {
-        $tmpFile = $this->generateAbsolutePathOfTmpFile();
+        try
+        {
+            $this->command->run($file, $tmpFile, $newVersion);
 
-        $this->command->run($file, $tmpFile, $newVersion);
+            if (filesize($tmpFile) === 0)
+            {
+                throw new RuntimeException(sprintf("The generated file '%s' is empty.", $tmpFile));
+            }
 
-        if (!$this->fs->exists($tmpFile)) {
-            throw new \RuntimeException("The generated file '{$tmpFile}' was not found.");
+            $this->fs->copy($tmpFile, $file, true);
         }
-
-        $this->fs->copy($tmpFile, $file, true);
-
-        if ($removeTemp) {
+        finally
+        {
             $this->fs->remove($tmpFile);
         }
     }

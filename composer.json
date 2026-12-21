@@ -1,11 +1,12 @@
 {
     "name": "yaroslavpopovic/laravel-pdf-merger",
-    "description": "Laravel PDF Merger based on TCPDF — fork of softplaceweb/laravel-10-pdf-merger with Laravel 11/12/13 support.",
+    "description": "Laravel PDF Merger based on FPDI and FPDF — fork of softplaceweb/laravel-10-pdf-merger with Laravel 11/12/13 support.",
     "minimum-stability": "stable",
+    "prefer-stable": true,
     "license": "MIT",
     "keywords": [
         "laravel",
-        "tcpdf",
+        "fpdi",
         "pdf",
         "merger"
     ],
@@ -22,8 +23,8 @@
     "require": {
         "php": "^8.2",
         "illuminate/support": "^11.0|^12.0|^13.0",
-        "tecnickcom/tcpdf": "^6.4.4",
-        "setasign/fpdi": "^2.3.6",
+        "setasign/fpdf": "^1.8",
+        "setasign/fpdi": "^2.6",
         "symfony/filesystem": "^7.2|^8.0",
         "symfony/process": "^7.2|^8.0"
     },
@@ -48,7 +49,35 @@
         }
     },
     "require-dev": {
-        "phpunit/phpunit": "^11.5.8|^12.0",
-        "orchestra/testbench": "^9.10.0|^10.0|^11.0"
+        "driftingly/rector-laravel": "^2.0",
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.20",
+        "orchestra/testbench": "^9.10|^10.0|^11.0",
+        "pestphp/pest": "^4.0|^5.0",
+        "pestphp/pest-plugin-laravel": "^4.0|^5.0",
+        "pestphp/pest-plugin-rector": "^4.0|^5.0",
+        "phpstan/extension-installer": "^1.4",
+        "rector/rector": "^2.0"
+    },
+    "scripts": {
+        "lint": [
+            "rector",
+            "pint --parallel",
+            "phpstan analyse"
+        ],
+        "test": [
+            "rector",
+            "pint --parallel",
+            "pest --parallel",
+            "phpstan analyse"
+        ],
+        "test-coverage": "pest --parallel --coverage --min=100"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "phpstan/extension-installer": true
+        }
     }
 }

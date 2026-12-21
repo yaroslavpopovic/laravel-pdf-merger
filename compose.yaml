@@ -1,0 +1,12 @@
+# Test del pacchetto: docker compose run --rm php composer test
+name: laravel-pdf-merger
+
+services:
+  php:
+    build: docker
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      COMPOSER_HOME: /tmp/composer
+      COMPOSER_ROOT_VERSION: 3.x-dev
+    volumes:
+      - .:/package
